@@ -42,7 +42,7 @@ pub struct ColorData {
 
 impl ColorData {
     pub fn init(image_path: &str) -> Self {
-        let mut colors = extract_pallete(image_path, 6, 7).unwrap();
+        let mut colors = extract_pallete(image_path, 6, 7);
         colors.sort_by(|a, b| a.luminance().partial_cmp(&b.luminance()).unwrap());
 
         let dial_color = colors[0].invert();

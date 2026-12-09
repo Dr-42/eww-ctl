@@ -1,70 +1,52 @@
-// #!/usr/bin/env python3
-//
-// # Print the path to a random image in $HOME/dotfiles/Wallpapers
-//
-// import os
-// import random
-// import subprocess
-//
-// wallpapers_dir = os.path.expanduser("~/dotfiles/Wallpapers")
-//
-// wallpapers = os.listdir(wallpapers_dir)
-// wallpaper = random.choice(wallpapers)
-//
-// complete_path = os.path.join(wallpapers_dir, wallpaper)
-//
-// # save the wallpaper path in a file
-// with open(os.path.expanduser("~/.cache/.wallpaper"), "w") as f:
-//     f.write(complete_path)
-//     f.close()
-//
-// # extract colors from the wallpaper
-// css = subprocess.run(["scripts/getcss.py"], capture_output=True).stdout.decode("utf-8")
-//
-// arg = f"getcss={css}"
-//
-// home = os.path.expanduser("~")
-// eww_binary = os.path.join(home, ".local/bin/eww")
-// subprocess.run([eww_binary, "update", arg])
-//
-// print(complete_path)
-
 use rand::seq::SliceRandom;
 use std::process::Command;
 
 pub fn get_image() -> String {
-    let wallpapers_dir = "/home/spandan/dotfiles/Wallpapers";
-    let wallpapers = std::fs::read_dir(wallpapers_dir).unwrap();
-    let wallpapers = wallpapers.filter_map(|f| f.ok()).collect::<Vec<_>>();
-    let mut wallpapers = wallpapers
-        .iter()
+    let home = std::env::var("HOME").expect("HOME not set");
+    let wallpapers_dir = format!("{}/dotfiles/Wallpapers", home);
+
+    // No wallpapers directory (or an empty one): nothing to theme, print
+    // nothing instead of panicking.
+    let Ok(entries) = std::fs::read_dir(&wallpapers_dir) else {
+        return String::new();
+    };
+    let wallpapers: Vec<_> = entries
+        .filter_map(|f| f.ok())
         .filter(|f| f.path().is_file())
-        .collect::<Vec<_>>();
-    let wallpaper = wallpapers
-        .choose_mut(&mut rand::thread_rng())
-        .unwrap()
-        .path()
-        .display()
-        .to_string();
+        .collect();
+    let Some(wallpaper) = wallpapers.choose(&mut rand::thread_rng()) else {
+        return String::new();
+    };
+    let wallpaper = wallpaper.path().display().to_string();
 
     let color_data = super::getcss::ColorData::init(&wallpaper);
     let eww_css = super::getcss::get_eww_css(&color_data);
 
     let arg = format!("getcss={eww_css}");
 
-    let eww_binary = "eww";
-
-    Command::new(eww_binary)
-        .args(["update", &arg])
-        .output()
-        .expect("failed to updaate css");
+    // Bare "eww": resolved via PATH (the eww binary lives in the system
+    // profile on NixOS). A missing or unresponsive daemon must not kill
+    // the wallpaper poll.
+    match Command::new("eww").args(["update", &arg]).output() {
+        Ok(out) if !out.status.success() => {
+            eprintln!(
+                "eww-ctl: eww update failed: {}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+        }
+        Err(e) => eprintln!("eww-ctl: could not run eww: {e}"),
+        _ => {}
+    }
 
     let wofi_css = super::getcss::get_wofi_css(&color_data);
 
-    let config_dir = std::env::var("XDG_CONFIG_HOME").unwrap_or("/home/spandan/.config".into());
+    let config_dir =
+        std::env::var("XDG_CONFIG_HOME").unwrap_or_else(|_| format!("{}/.config", home));
     let wofi_config = format!("{}/wofi/style.css", config_dir);
 
-    std::fs::write(wofi_config, wofi_css).unwrap();
+    if let Err(e) = std::fs::write(&wofi_config, wofi_css) {
+        eprintln!("eww-ctl: could not write {wofi_config}: {e}");
+    }
 
     wallpaper
 }

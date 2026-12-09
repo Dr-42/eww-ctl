@@ -1,0 +1,84 @@
+
+window {
+    margin: 0px;
+    border: 5px solid 1e1e2e;
+    background-color: rgba(0, 0, 0, 0.9);
+    border-radius: 10px;
+    box-shadow: 2px 2px 2px rgba(255, 255, 255, 0.9);
+}
+
+#input {
+    padding: 4px;
+    margin: 4px;
+    padding-left: 20px;
+    border: none;
+    color: #cdd6f4;
+    font-weight: bold;
+    background-color: rgba(0, 0, 0, 0.9);
+    /* background: ; */
+   	outline: none;
+    border-radius: 10px;
+    margin: 10px 13px;
+    margin-bottom: 2px;
+}
+#input:focus {
+    border: 0px solid rgba(255, 255, 255, 0.9);
+    background-color: rgba(0, 0, 0, 0.9);
+    margin-bottom: 0px;
+}
+
+#inner-box {
+    margin: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    color: rgba(0, 0, 0, 0.9);
+    font-weight: bold;
+    background-color: rgba(0, 0, 0, 0.9);
+    border-radius: 15px;
+}
+
+#outer-box {
+    margin: 0px;
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    border-radius: 2px;
+    background-color: rgba(0, 0, 0, 0.9);
+}
+
+#scroll {
+    margin-top: 5px;
+    border: none;
+    border-radius: 15px;
+    margin-bottom: 5px;
+}
+
+#img{
+    margin-right: 10px;
+}
+
+#img:selected {
+    background-color: rgba(0, 0, 0, 0.9);
+    margin-right: 10px;
+    border-radius: 10px;
+}
+
+#text:selected {
+    color: rgb(255, 255, 255);
+    background-color: rgba(0, 0, 0, 0.9);
+    margin: 0px 0px;
+    border: none;
+    border-radius: 10px;
+}
+
+#entry {
+    margin: 0px 0px;
+    border: none;
+    border-radius: 15px;
+    background-color: transparent;
+}
+
+#entry:selected {
+    margin: 0px 0px;
+    border: none;
+    border-radius: 5px;
+    color: rgb(255, 255, 255);
+    background-color: rgba(0, 0, 0, 0.9);
+}
