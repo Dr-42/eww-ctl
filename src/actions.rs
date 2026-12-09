@@ -4,6 +4,7 @@ pub mod brightness;
 pub mod get_volume;
 pub mod getcss;
 pub mod getimage;
+pub mod lock;
 pub mod playgong;
 pub mod powertray;
 pub mod set_brightness;

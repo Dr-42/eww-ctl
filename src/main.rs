@@ -36,6 +36,10 @@ fn main() -> Result<(), Box<dyn Error>> {
                 println!("{}", res);
                 Ok(())
             }
+            "lock" => {
+                actions::lock::lock();
+                Ok(())
+            }
             "playgong" => {
                 actions::playgong::play_gong();
                 Ok(())
@@ -43,6 +47,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             "powertray" => {
                 let power_action = match args.get(2) {
                     Some(action) => match action.as_str() {
+                        "lock" => PowertrayAction::Lock,
                         "sleep" => PowertrayAction::Sleep,
                         "hibernate" => PowertrayAction::Hibernate,
                         "shutdown" => PowertrayAction::Shutdown,
